@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ログイン・新規登録 - Café Shop</title>
+    <style>
+      /* Apple極簡主義色彩システム */
+      :root {
+        --background: #faeee7; /* メイン背景色 */
+        --main: #fffffe; /* コンテンツ背景色 */
+        --headline: #33272a; /* 見出し色 */
+        --paragraph: #594a4e; /* 本文色 */
+        --button: #ff8ba7; /* ボタン色 */
+        --button-text: #33272a; /* ボタンテキスト色 */
+        --highlight: #ff8ba7; /* アクセント色 */
+        --secondary: #ffc6c7; /* セカンダリ色 */
+      }
+
+      /* 基本設定 */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont,
+          "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo",
+          sans-serif;
+        background: var(--background);
+        color: var(--paragraph);
+        line-height: 1.6;
+        font-size: 17px;
+        overflow-x: hidden;
+        min-height: 100vh;
+      }
+
+      /* Apple式ナビゲーション */
+      .navbar {
+        position: fixed;
+        top: 0;
+        width: 100%;
+        background: rgba(250, 238, 231, 0.9);
+        backdrop-filter: blur(20px);
+        border-bottom: 1px solid rgba(51, 39, 42, 0.1);
+        z-index: 1000;
+        height: 50px;
+      }
+
+      .nav-content {
+        max-width: 1000px;
+        margin: 0 auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        height: 100%;
+        padding: 0 30px;
+      }
+
+      .logo {
+        font-size: 20px;
+        font-weight: 600;
+        color: var(--headline);
+        text-decoration: none;
+      }
+
+      .nav-links {
+        display: flex;
+        list-style: none;
+        gap: 30px;
+      }
+
+      .nav-links a {
+        color: var(--paragraph);
+        text-decoration: none;
+        font-size: 14px;
+        transition: color 0.2s;
+      }
+
+      .nav-links a:hover,
+      .nav-links a.active {
+        color: var(--headline);
+      }
+
+      .cart-badge {
+        background: var(--highlight);
+        color: var(--main);
+        border-radius: 10px;
+        padding: 2px 6px;
+        font-size: 12px;
+        margin-left: 5px;
+      }
+
+      /* メインコンテンツ */
+      .main-content {
+        padding-top: 70px;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .container {
+        max-width: 450px;
+        width: 100%;
+        padding: 0 30px;
+      }
+
+      /* 認証カード */
+      .auth-card {
+        background: var(--main);
+        border-radius: 20px;
+        box-shadow: 0 20px 40px rgba(51, 39, 42, 0.1);
+        overflow: hidden;
+      }
+
+      /* ヘッダーセクション */
+      .auth-header {
+        text-align: center;
+        padding: 40px 30px 20px 30px;
+      }
+
+      .auth-title {
+        font-size: 32px;
+        font-weight: 600;
+        color: var(--headline);
+        margin-bottom: 10px;
+      }
+
+      .auth-subtitle {
+        font-size: 16px;
+        color: var(--paragraph);
+        opacity: 0.8;
+      }
+
+      /* タブナビゲーション */
+      .tab-container {
+        display: flex;
+        border-bottom: 1px solid rgba(51, 39, 42, 0.1);
+      }
+
+      .tab-button {
+        flex: 1;
+        background: none;
+        border: none;
+        padding: 15px 20px;
+        font-size: 16px;
+        font-weight: 500;
+        color: var(--paragraph);
+        cursor: pointer;
+        transition: all 0.2s;
+        position: relative;
+      }
+
+      .tab-button.active {
+        color: var(--headline);
+      }
+
+      .tab-button.active::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: var(--highlight);
+      }
+
+      .tab-button:hover {
+        color: var(--headline);
+      }
+
+      /* フォームセクション */
+      .form-container {
+        padding: 30px;
+      }
+
+      .auth-form {
+        display: none;
+      }
+
+      .auth-form.active {
+        display: block;
+      }
+
+      .form-group {
+        margin-bottom: 20px;
+      }
+
+      .form-label {
+        display: block;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--headline);
+        margin-bottom: 8px;
+      }
+
+      .form-input,
+      .form-select {
+        width: 100%;
+        padding: 14px 16px;
+        border: 1px solid rgba(51, 39, 42, 0.2);
+        border-radius: 10px;
+        font-size: 16px;
+        background: var(--main);
+        color: var(--paragraph);
+        transition: border-color 0.2s, box-shadow 0.2s;
+      }
+
+      .form-input:focus,
+      .form-select:focus {
+        outline: none;
+        border-color: var(--highlight);
+        box-shadow: 0 0 0 3px rgba(255, 139, 167, 0.1);
+      }
+
+      .form-select {
+        cursor: pointer;
+      }
+
+      /* ボタンスタイル */
+      .form-button {
+        width: 100%;
+        background: var(--button);
+        color: var(--button-text);
+        border: none;
+        padding: 14px 20px;
+        border-radius: 10px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        margin-top: 10px;
+      }
+
+      .form-button:hover {
+        background: #e67a96;
+        transform: translateY(-1px);
+      }
+
+      .form-button:active {
+        transform: translateY(0);
+      }
+
+      .form-button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      /* メッセージ表示 */
+      .message {
+        padding: 12px 16px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        font-size: 14px;
+        font-weight: 500;
+      }
+
+      .message.success {
+        background: rgba(72, 187, 120, 0.1);
+        color: #38a169;
+        border: 1px solid rgba(72, 187, 120, 0.2);
+      }
+
+      .message.error {
+        background: rgba(245, 101, 101, 0.1);
+        color: #e53e3e;
+        border: 1px solid rgba(245, 101, 101, 0.2);
+      }
+
+      /* フッターリンク */
+      .auth-footer {
+        text-align: center;
+        padding: 20px 30px 30px 30px;
+        border-top: 1px solid rgba(51, 39, 42, 0.05);
+      }
+
+      .auth-footer p {
+        font-size: 14px;
+        color: var(--paragraph);
+        opacity: 0.8;
+      }
+
+      .auth-footer a {
+        color: var(--highlight);
+        text-decoration: none;
+        font-weight: 500;
+      }
+
+      .auth-footer a:hover {
+        text-decoration: underline;
+      }
+
+      /* レスポンシブ */
+      @media (max-width: 768px) {
+        .nav-content {
+          padding: 0 15px;
+        }
+
+        .container {
+          padding: 0 15px;
+        }
+
+        .auth-card {
+          border-radius: 15px;
+        }
+
+        .auth-header {
+          padding: 30px 20px 15px 20px;
+        }
+
+        .auth-title {
+          font-size: 28px;
+        }
+
+        .form-container {
+          padding: 20px;
+        }
+
+        .auth-footer {
+          padding: 15px 20px 25px 20px;
+        }
+      }
+
+      /* ローディングアニメーション */
+      .loading {
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        border: 2px solid transparent;
+        border-top: 2px solid currentColor;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin-right: 8px;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <!-- ナビゲーション -->
+      <nav class="navbar">
+        <div class="nav-content">
+          <a href="index.html" class="logo">Café Shop</a>
+          <ul class="nav-links">
+            <li><a href="index.html">ホーム</a></li>
+            <li><a href="products.html">商品</a></li>
+            <li><a href="auth.html" class="active">ログイン</a></li>
+            <li>
+              <a href="cart.html">
+                カート
+                <span v-if="cartCount > 0" class="cart-badge"
+                  >{{ cartCount }}</span
+                >
+              </a>
+            </li>
+          </ul>
+        </div>
+      </nav>
+
+      <!-- メインコンテンツ -->
+      <main class="main-content">
+        <div class="container">
+          <div class="auth-card">
+            <!-- ヘッダー -->
+            <div class="auth-header">
+              <h1 class="auth-title">おかえりなさい</h1>
+              <p class="auth-subtitle">アカウントにログインして続行</p>
+            </div>
+
+            <!-- タブナビゲーション -->
+            <div class="tab-container">
+              <button
+                class="tab-button"
+                :class="{ active: activeTab === 'login' }"
+                @click="setActiveTab('login')"
+              >
+                ログイン
+              </button>
+              <button
+                class="tab-button"
+                :class="{ active: activeTab === 'register' }"
+                @click="setActiveTab('register')"
+              >
+                新規登録
+              </button>
+            </div>
+
+            <!-- フォームコンテナ -->
+            <div class="form-container">
+              <!-- メッセージ表示 -->
+              <div v-if="message" class="message" :class="messageType">
+                {{ message }}
+              </div>
+
+              <!-- ログインフォーム -->
+              <form
+                v-if="activeTab === 'login'"
+                class="auth-form active"
+                @submit.prevent="handleLogin"
+              >
+                <div class="form-group">
+                  <label class="form-label">ユーザー名</label>
+                  <input
+                    type="text"
+                    class="form-input"
+                    v-model="loginForm.username"
+                    placeholder="ユーザー名を入力"
+                    required
+                  />
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">パスワード</label>
+                  <input
+                    type="password"
+                    class="form-input"
+                    v-model="loginForm.password"
+                    placeholder="パスワードを入力"
+                    required
+                  />
+                </div>
+
+                <button type="submit" class="form-button" :disabled="isLoading">
+                  <span v-if="isLoading" class="loading"></span>
+                  {{ isLoading ? 'ログイン中...' : 'ログイン' }}
+                </button>
+              </form>
+
+              <!-- 新規登録フォーム -->
+              <form
+                v-if="activeTab === 'register'"
+                class="auth-form active"
+                @submit.prevent="handleRegister"
+              >
+                <div class="form-group">
+                  <label class="form-label">ユーザー名</label>
+                  <input
+                    type="text"
+                    class="form-input"
+                    v-model="registerForm.username"
+                    placeholder="ユーザー名を入力"
+                    required
+                  />
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">パスワード</label>
+                  <input
+                    type="password"
+                    class="form-input"
+                    v-model="registerForm.password"
+                    placeholder="パスワードを入力"
+                    required
+                  />
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">お名前</label>
+                  <input
+                    type="text"
+                    class="form-input"
+                    v-model="registerForm.name"
+                    placeholder="お名前を入力"
+                    required
+                  />
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">メールアドレス</label>
+                  <input
+                    type="email"
+                    class="form-input"
+                    v-model="registerForm.email"
+                    placeholder="メールアドレスを入力"
+                    required
+                  />
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">誕生日</label>
+                  <input
+                    type="date"
+                    class="form-input"
+                    v-model="registerForm.birthdate"
+                    required
+                  />
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">性別</label>
+                  <select
+                    class="form-select"
+                    v-model="registerForm.gender"
+                    required
+                  >
+                    <option value="">性別を選択</option>
+                    <option value="男性">男性</option>
+                    <option value="女性">女性</option>
+                    <option value="その他">その他</option>
+                  </select>
+                </div>
+
+                <button type="submit" class="form-button" :disabled="isLoading">
+                  <span v-if="isLoading" class="loading"></span>
+                  {{ isLoading ? '登録中...' : 'アカウント作成' }}
+                </button>
+              </form>
+            </div>
+
+            <!-- フッター -->
+            <div class="auth-footer">
+              <p v-if="activeTab === 'login'">
+                アカウントをお持ちでない場合は
+                <a href="#" @click.prevent="setActiveTab('register')"
+                  >新規登録</a
+                >
+              </p>
+              <p v-else>
+                すでにアカウントをお持ちの場合は
+                <a href="#" @click.prevent="setActiveTab('login')">ログイン</a>
+              </p>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Vue.js -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script>
+      const { createApp } = Vue;
+
+      createApp({
+        data() {
+          return {
+            activeTab: "login",
+            isLoading: false,
+            message: "",
+            messageType: "",
+            cartCount: 0,
+
+            loginForm: {
+              username: "",
+              password: "",
+            },
+
+            registerForm: {
+              username: "",
+              password: "",
+              name: "",
+              email: "",
+              birthdate: "",
+              gender: "",
+            },
+          };
+        },
+
+        mounted() {
+          this.loadCart();
+          this.checkAuth();
+        },
+
+        methods: {
+          // タブ切り替え
+          setActiveTab(tab) {
+            this.activeTab = tab;
+            this.clearMessage();
+
+            // タイトル更新
+            if (tab === "login") {
+              document.querySelector(".auth-title").textContent =
+                "おかえりなさい";
+              document.querySelector(".auth-subtitle").textContent =
+                "アカウントにログインして続行";
+            } else {
+              document.querySelector(".auth-title").textContent =
+                "アカウント作成";
+              document.querySelector(".auth-subtitle").textContent =
+                "新しいアカウントを作成";
+            }
+          },
+
+          // ログイン処理
+          async handleLogin() {
+            if (!this.validateLoginForm()) return;
+
+            this.isLoading = true;
+            this.clearMessage();
+
+            try {
+              const response = await fetch("/api/auth/login", {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify(this.loginForm),
+              });
+
+              const data = await response.json();
+
+              if (response.ok) {
+                // 登录成功，保存用户信息
+                localStorage.setItem("isLoggedIn", "true");
+                localStorage.setItem(
+                  "userInfo",
+                  JSON.stringify({
+                    username: this.loginForm.username,
+                    loginTime: new Date().toISOString(),
+                  })
+                );
+                this.showMessage(
+                  "ログインに成功しました！ホームページに移動します...",
+                  "success"
+                );
+                setTimeout(() => {
+                  window.location.href = "index.html";
+                }, 1500);
+              } else {
+                throw new Error(data.error || "ログインに失敗しました");
+              }
+            } catch (error) {
+              console.log("ログインエラー:", error);
+              this.showMessage(
+                "ユーザー名またはパスワードが正しくありません",
+                "error"
+              );
+            } finally {
+              this.isLoading = false;
+            }
+          },
+
+          // 新規登録処理
+          async handleRegister() {
+            if (!this.validateRegisterForm()) return;
+
+            this.isLoading = true;
+            this.clearMessage();
+
+            try {
+              // 年齢を生年月日から自動計算
+              const registerData = {
+                ...this.registerForm,
+                age: this.calculateAge(this.registerForm.birthdate),
+              };
+
+              const response = await fetch("/api/auth/register", {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify(registerData),
+              });
+
+              const data = await response.json();
+
+              if (response.ok) {
+                this.showMessage("アカウントが作成されました！", "success");
+                setTimeout(() => {
+                  this.setActiveTab("login");
+                  this.resetForms();
+                }, 1500);
+              } else {
+                throw new Error(data.error || "登録に失敗しました");
+              }
+            } catch (error) {
+              console.log("登録エラー:", error);
+              this.showMessage(
+                "登録に失敗しました。別のユーザー名をお試しください。",
+                "error"
+              );
+            } finally {
+              this.isLoading = false;
+            }
+          },
+
+          // フォームバリデーション
+          validateLoginForm() {
+            if (!this.loginForm.username.trim()) {
+              this.showMessage("ユーザー名を入力してください", "error");
+              return false;
+            }
+            if (!this.loginForm.password.trim()) {
+              this.showMessage("パスワードを入力してください", "error");
+              return false;
+            }
+            return true;
+          },
+
+          validateRegisterForm() {
+            if (!this.registerForm.username.trim()) {
+              this.showMessage("ユーザー名を入力してください", "error");
+              return false;
+            }
+            if (this.registerForm.password.length < 6) {
+              this.showMessage(
+                "パスワードは6文字以上で入力してください",
+                "error"
+              );
+              return false;
+            }
+            if (!this.registerForm.name.trim()) {
+              this.showMessage("お名前を入力してください", "error");
+              return false;
+            }
+            if (!this.registerForm.email.trim()) {
+              this.showMessage("メールアドレスを入力してください", "error");
+              return false;
+            }
+            if (!this.registerForm.birthdate) {
+              this.showMessage("誕生日を選択してください", "error");
+              return false;
+            }
+            if (!this.registerForm.gender) {
+              this.showMessage("性別を選択してください", "error");
+              return false;
+            }
+            return true;
+          },
+
+          // 年齢計算（生年月日から自動計算）
+          calculateAge(birthdate) {
+            const today = new Date();
+            const birth = new Date(birthdate);
+            let age = today.getFullYear() - birth.getFullYear();
+            const monthDiff = today.getMonth() - birth.getMonth();
+
+            if (
+              monthDiff < 0 ||
+              (monthDiff === 0 && today.getDate() < birth.getDate())
+            ) {
+              age--;
+            }
+
+            return age;
+          },
+
+          // メッセージ表示
+          showMessage(text, type) {
+            this.message = text;
+            this.messageType = type;
+          },
+
+          clearMessage() {
+            this.message = "";
+            this.messageType = "";
+          },
+
+          // フォームリセット
+          resetForms() {
+            this.loginForm = { username: "", password: "" };
+            this.registerForm = {
+              username: "",
+              password: "",
+              name: "",
+              email: "",
+              birthdate: "",
+              gender: "",
+              age: "",
+            };
+          },
+
+          // 認証状態確認
+          async checkAuth() {
+            try {
+              const response = await fetch("/api/auth/check");
+              if (response.ok) {
+                // 既にログイン済みの場合はホームにリダイレクト
+                window.location.href = "index.html";
+              }
+            } catch (error) {
+              // 認証エラーは無視（未ログイン状態）
+            }
+          },
+
+          // カート読み込み
+          loadCart() {
+            const cart = JSON.parse(localStorage.getItem("cart") || "[]");
+            this.cartCount = cart.reduce(
+              (total, item) => total + item.quantity,
+              0
+            );
+          },
+        },
+      }).mount("#app");
+    </script>
+  </body>
+</html>

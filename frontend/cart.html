@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ショッピングカート - Café Shop</title>
+    <style>
+      /* Apple極簡主義色彩システム */
+      :root {
+        --background: #faeee7; /* メイン背景色 */
+        --main: #fffffe; /* コンテンツ背景色 */
+        --headline: #33272a; /* 見出し色 */
+        --paragraph: #594a4e; /* 本文色 */
+        --button: #ff8ba7; /* ボタン色 */
+        --button-text: #33272a; /* ボタンテキスト色 */
+        --highlight: #ff8ba7; /* アクセント色 */
+        --secondary: #ffc6c7; /* セカンダリ色 */
+      }
+
+      /* 基本設定 */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont,
+          "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo",
+          sans-serif;
+        background: var(--background);
+        color: var(--paragraph);
+        line-height: 1.6;
+        font-size: 17px;
+        overflow-x: hidden;
+      }
+
+      /* Apple式ナビゲーション */
+      .navbar {
+        position: fixed;
+        top: 0;
+        width: 100%;
+        background: rgba(250, 238, 231, 0.9);
+        backdrop-filter: blur(20px);
+        border-bottom: 1px solid rgba(51, 39, 42, 0.1);
+        z-index: 1000;
+        height: 50px;
+      }
+
+      .nav-content {
+        max-width: 1000px;
+        margin: 0 auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        height: 100%;
+        padding: 0 30px;
+      }
+
+      .logo {
+        font-size: 20px;
+        font-weight: 600;
+        color: var(--headline);
+        text-decoration: none;
+      }
+
+      .nav-links {
+        display: flex;
+        list-style: none;
+        gap: 30px;
+      }
+
+      .nav-links a {
+        color: var(--paragraph);
+        text-decoration: none;
+        font-size: 14px;
+        transition: color 0.2s;
+      }
+
+      .nav-links a:hover,
+      .nav-links a.active {
+        color: var(--headline);
+      }
+
+      .cart-badge {
+        background: var(--highlight);
+        color: var(--main);
+        border-radius: 10px;
+        padding: 2px 6px;
+        font-size: 12px;
+        margin-left: 5px;
+      }
+
+      /* メインコンテンツ */
+      .main-content {
+        padding-top: 70px;
+        min-height: 100vh;
+      }
+
+      .container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 0 30px;
+      }
+
+      /* ヘッダーセクション */
+      .page-header {
+        text-align: center;
+        padding: 60px 0 40px 0;
+      }
+
+      .page-title {
+        font-size: 40px;
+        font-weight: 600;
+        color: var(--headline);
+        margin-bottom: 20px;
+      }
+
+      .page-subtitle {
+        font-size: 18px;
+        color: var(--paragraph);
+        opacity: 0.8;
+      }
+
+      /* カートアイテム */
+      .cart-section {
+        background: var(--main);
+        border-radius: 15px;
+        padding: 30px;
+        margin-bottom: 30px;
+        box-shadow: 0 5px 15px rgba(51, 39, 42, 0.1);
+      }
+
+      .cart-item {
+        display: flex;
+        align-items: center;
+        padding: 20px 0;
+        border-bottom: 1px solid rgba(51, 39, 42, 0.1);
+      }
+
+      .cart-item:last-child {
+        border-bottom: none;
+      }
+
+      .item-image {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(45deg, var(--secondary), var(--highlight));
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 30px;
+        margin-right: 20px;
+        flex-shrink: 0;
+      }
+
+      .item-details {
+        flex: 1;
+        margin-right: 20px;
+      }
+
+      .item-name {
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--headline);
+        margin-bottom: 5px;
+      }
+
+      .item-price {
+        font-size: 16px;
+        color: var(--paragraph);
+        margin-bottom: 5px;
+      }
+
+      .item-subtotal {
+        font-size: 14px;
+        color: var(--highlight);
+        font-weight: 500;
+      }
+
+      .quantity-controls {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-right: 20px;
+      }
+
+      .quantity-btn {
+        width: 36px;
+        height: 36px;
+        border: 1px solid rgba(51, 39, 42, 0.2);
+        background: var(--main);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-size: 18px;
+        color: var(--paragraph);
+      }
+
+      .quantity-btn:hover {
+        border-color: var(--highlight);
+        color: var(--highlight);
+      }
+
+      .quantity-btn:disabled {
+        opacity: 0.3;
+        cursor: not-allowed;
+      }
+
+      .quantity-display {
+        font-size: 16px;
+        font-weight: 500;
+        color: var(--headline);
+        min-width: 30px;
+        text-align: center;
+      }
+
+      .remove-btn {
+        background: none;
+        border: none;
+        color: #ff6b6b;
+        font-size: 20px;
+        cursor: pointer;
+        padding: 5px;
+        border-radius: 5px;
+        transition: background 0.2s;
+      }
+
+      .remove-btn:hover {
+        background: rgba(255, 107, 107, 0.1);
+      }
+
+      /* カート合計 */
+      .cart-summary {
+        background: var(--main);
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 5px 15px rgba(51, 39, 42, 0.1);
+        margin-bottom: 40px;
+      }
+
+      .summary-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 0;
+        border-bottom: 1px solid rgba(51, 39, 42, 0.1);
+      }
+
+      .summary-row:last-child {
+        border-bottom: none;
+        font-size: 20px;
+        font-weight: 600;
+        color: var(--headline);
+        margin-top: 10px;
+        padding-top: 20px;
+        border-top: 2px solid rgba(51, 39, 42, 0.1);
+      }
+
+      .summary-label {
+        font-size: 16px;
+        color: var(--paragraph);
+      }
+
+      .summary-value {
+        font-size: 16px;
+        font-weight: 500;
+        color: var(--headline);
+      }
+
+      /* チェックアウトボタン */
+      .checkout-button {
+        width: 100%;
+        background: var(--button);
+        color: var(--button-text);
+        border: none;
+        padding: 16px 24px;
+        border-radius: 12px;
+        font-size: 18px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        margin-top: 20px;
+      }
+
+      .checkout-button:hover:not(:disabled) {
+        background: #e67a96;
+        transform: translateY(-1px);
+      }
+
+      .checkout-button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      /* 空のカート */
+      .empty-cart {
+        text-align: center;
+        padding: 80px 30px;
+        background: var(--main);
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(51, 39, 42, 0.1);
+      }
+
+      .empty-cart-icon {
+        font-size: 80px;
+        margin-bottom: 20px;
+      }
+
+      .empty-cart h3 {
+        font-size: 24px;
+        color: var(--headline);
+        margin-bottom: 10px;
+      }
+
+      .empty-cart p {
+        color: var(--paragraph);
+        opacity: 0.8;
+        margin-bottom: 30px;
+      }
+
+      .continue-shopping {
+        background: var(--button);
+        color: var(--button-text);
+        text-decoration: none;
+        padding: 12px 24px;
+        border-radius: 10px;
+        font-weight: 500;
+        transition: background 0.2s;
+        display: inline-block;
+      }
+
+      .continue-shopping:hover {
+        background: #e67a96;
+      }
+
+      /* ローディング状態 */
+      .loading {
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        border: 2px solid transparent;
+        border-top: 2px solid currentColor;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin-right: 8px;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* レスポンシブ */
+      @media (max-width: 768px) {
+        .nav-content {
+          padding: 0 15px;
+        }
+
+        .container {
+          padding: 0 15px;
+        }
+
+        .page-title {
+          font-size: 28px;
+        }
+
+        .cart-section {
+          padding: 20px;
+        }
+
+        .cart-item {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 15px;
+        }
+
+        .item-image {
+          align-self: center;
+        }
+
+        .quantity-controls {
+          margin: 0;
+          align-self: center;
+        }
+
+        .remove-btn {
+          align-self: center;
+        }
+
+        .cart-summary {
+          padding: 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <!-- ナビゲーション -->
+      <nav class="navbar">
+        <div class="nav-content">
+          <a href="index.html" class="logo">Café Shop</a>
+          <ul class="nav-links">
+            <li><a href="index.html">ホーム</a></li>
+            <li><a href="products.html">商品</a></li>
+            <li v-if="!isLoggedIn"><a href="auth.html">ログイン</a></li>
+            <li v-if="isLoggedIn">
+              <a href="profile.html">{{ username }}さん</a>
+            </li>
+            <li>
+              <a href="cart.html" class="active">
+                カート
+                <span v-if="cartCount > 0" class="cart-badge"
+                  >{{ cartCount }}</span
+                >
+              </a>
+            </li>
+            <li v-if="isLoggedIn">
+              <a href="#" @click.prevent="handleLogout" style="color: #ff6b6b"
+                >ログアウト</a
+              >
+            </li>
+          </ul>
+        </div>
+      </nav>
+
+      <!-- メインコンテンツ -->
+      <main class="main-content">
+        <div class="container">
+          <!-- ページヘッダー -->
+          <section class="page-header">
+            <h1 class="page-title">ショッピングカート</h1>
+            <p class="page-subtitle" v-if="cartItems.length > 0">
+              {{ cartItems.length }}個の商品があります
+            </p>
+          </section>
+
+          <!-- カートが空の場合 -->
+          <div v-if="cartItems.length === 0" class="empty-cart">
+            <div class="empty-cart-icon">🛒</div>
+            <h3>カートは空です</h3>
+            <p>お気に入りの商品をカートに追加しましょう</p>
+            <a href="products.html" class="continue-shopping">商品を見る</a>
+          </div>
+
+          <!-- カートアイテム -->
+          <div v-else>
+            <section class="cart-section">
+              <div v-for="item in cartItems" :key="item.id" class="cart-item">
+                <div class="item-image">{{ getEmoji(item.category) }}</div>
+
+                <div class="item-details">
+                  <h3 class="item-name">{{ item.name }}</h3>
+                  <div class="item-price">
+                    ¥{{ item.price.toLocaleString() }}
+                  </div>
+                  <div class="item-subtotal">
+                    小計: ¥{{ (item.price * item.quantity).toLocaleString() }}
+                  </div>
+                </div>
+
+                <div class="quantity-controls">
+                  <button
+                    class="quantity-btn"
+                    @click="decreaseQuantity(item)"
+                    :disabled="item.quantity <= 1"
+                  >
+                    −
+                  </button>
+                  <span class="quantity-display">{{ item.quantity }}</span>
+                  <button class="quantity-btn" @click="increaseQuantity(item)">
+                    ＋
+                  </button>
+                </div>
+
+                <button
+                  class="remove-btn"
+                  @click="removeFromCart(item)"
+                  title="カートから削除"
+                >
+                  🗑️
+                </button>
+              </div>
+            </section>
+
+            <!-- カート合計 -->
+            <section class="cart-summary">
+              <div class="summary-row">
+                <span class="summary-label">商品数</span>
+                <span class="summary-value">{{ totalItems }}個</span>
+              </div>
+              <div class="summary-row">
+                <span class="summary-label">小計</span>
+                <span class="summary-value"
+                  >¥{{ subtotal.toLocaleString() }}</span
+                >
+              </div>
+              <div class="summary-row">
+                <span>合計金額</span>
+                <span>¥{{ totalAmount.toLocaleString() }}</span>
+              </div>
+
+              <button
+                class="checkout-button"
+                @click="handleCheckout"
+                :disabled="isProcessing || cartItems.length === 0"
+              >
+                <span v-if="isProcessing" class="loading"></span>
+                {{ isProcessing ? '処理中...' : '注文を確定する' }}
+              </button>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Vue.js -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script>
+      const { createApp } = Vue;
+
+      createApp({
+        data() {
+          return {
+            cartItems: [],
+            cartCount: 0,
+            isProcessing: false,
+            isLoggedIn: false,
+            username: "",
+          };
+        },
+
+        computed: {
+          totalItems() {
+            return this.cartItems.reduce(
+              (total, item) => total + item.quantity,
+              0
+            );
+          },
+
+          subtotal() {
+            return this.cartItems.reduce(
+              (total, item) => total + item.price * item.quantity,
+              0
+            );
+          },
+
+          totalAmount() {
+            return this.subtotal;
+          },
+        },
+
+        mounted() {
+          this.loadCart();
+          this.checkLoginStatus();
+        },
+
+        methods: {
+          // カート読み込み
+          loadCart() {
+            const cart = JSON.parse(localStorage.getItem("cart") || "[]");
+            this.cartItems = cart.map((item) => ({
+              ...item,
+              category: this.getCategoryForProduct(item.id),
+            }));
+            this.updateCartCount();
+          },
+
+          // カート保存
+          saveCart() {
+            localStorage.setItem(
+              "cart",
+              JSON.stringify(
+                this.cartItems.map((item) => ({
+                  id: item.id,
+                  name: item.name,
+                  price: item.price,
+                  quantity: item.quantity,
+                }))
+              )
+            );
+            this.updateCartCount();
+          },
+
+          // 数量増加
+          increaseQuantity(item) {
+            item.quantity += 1;
+            this.saveCart();
+          },
+
+          // 数量減少
+          decreaseQuantity(item) {
+            if (item.quantity > 1) {
+              item.quantity -= 1;
+              this.saveCart();
+            }
+          },
+
+          // カートから削除
+          removeFromCart(item) {
+            if (confirm(`${item.name} をカートから削除しますか？`)) {
+              const index = this.cartItems.findIndex(
+                (cartItem) => cartItem.id === item.id
+              );
+              if (index > -1) {
+                this.cartItems.splice(index, 1);
+                this.saveCart();
+              }
+            }
+          },
+
+          // チェックアウト処理
+          async handleCheckout() {
+            if (this.cartItems.length === 0) {
+              alert("カートが空です");
+              return;
+            }
+
+            this.isProcessing = true;
+
+            try {
+              // 注文確認
+              const confirmMessage =
+                `注文内容を確認してください:\n\n` +
+                this.cartItems
+                  .map(
+                    (item) =>
+                      `${item.name} × ${item.quantity} = ¥${(
+                        item.price * item.quantity
+                      ).toLocaleString()}`
+                  )
+                  .join("\n") +
+                `\n\n合計: ¥${this.totalAmount.toLocaleString()}\n\n注文を確定しますか？`;
+
+              if (!confirm(confirmMessage)) {
+                this.isProcessing = false;
+                return;
+              }
+
+              // API呼び出し（模擬）
+              await this.simulateOrder();
+
+              // 成功処理
+              alert(
+                "ご注文ありがとうございました！\n注文が正常に受け付けられました。"
+              );
+
+              // カートをクリア
+              this.cartItems = [];
+              this.saveCart();
+
+              // ホームページに移動
+              setTimeout(() => {
+                window.location.href = "index.html";
+              }, 1000);
+            } catch (error) {
+              console.error("注文エラー:", error);
+              alert(
+                "注文処理中にエラーが発生しました。もう一度お試しください。"
+              );
+            } finally {
+              this.isProcessing = false;
+            }
+          },
+
+          // 注文処理の模擬
+          async simulateOrder() {
+            try {
+              const response = await fetch("/api/orders/create", {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                  items: this.cartItems,
+                  totalAmount: this.totalAmount,
+                }),
+              });
+
+              if (!response.ok) {
+                throw new Error("注文処理に失敗しました");
+              }
+            } catch (error) {
+              // APIエラーの場合は模擬処理
+              console.log("API未接続、模擬処理実行");
+              await new Promise((resolve) => setTimeout(resolve, 2000));
+            }
+          },
+
+          // カート数更新
+          updateCartCount() {
+            this.cartCount = this.cartItems.reduce(
+              (total, item) => total + item.quantity,
+              0
+            );
+          },
+
+          // 商品カテゴリー取得（商品IDベース）
+          getCategoryForProduct(productId) {
+            const categoryMap = {
+              1: "ドリンク",
+              2: "ドリンク",
+              3: "ドリンク",
+              4: "ドリンク",
+              5: "ドリンク",
+              6: "デザート",
+              7: "デザート",
+              8: "デザート",
+              9: "パン",
+              10: "パン",
+              11: "パン",
+              12: "パン",
+            };
+            return categoryMap[productId] || "その他";
+          },
+
+          // カテゴリー絵文字
+          getEmoji(category) {
+            const emojis = {
+              ドリンク: "☕",
+              デザート: "🍰",
+              パン: "🥐",
+              その他: "🍽️",
+            };
+            return emojis[category] || "🍽️";
+          },
+
+          // 登录状态检查
+          checkLoginStatus() {
+            const isLoggedIn = localStorage.getItem("isLoggedIn") === "true";
+            const userInfo = JSON.parse(
+              localStorage.getItem("userInfo") || "{}"
+            );
+
+            this.isLoggedIn = isLoggedIn;
+            this.username = userInfo.username || "";
+          },
+
+          // 退出登录
+          handleLogout() {
+            if (confirm("ログアウトしますか？")) {
+              localStorage.removeItem("isLoggedIn");
+              localStorage.removeItem("userInfo");
+              this.isLoggedIn = false;
+              this.username = "";
+              alert("ログアウトしました");
+              window.location.reload();
+            }
+          },
+        },
+      }).mount("#app");
+    </script>
+  </body>
+</html>
